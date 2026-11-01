@@ -130,6 +130,7 @@ export function ComicGallery({
     if (
       nextIndex < 0 ||
       nextIndex >= galleryItems.length ||
+      nextIndex === currentIndex ||
       isTransitioning.current
     ) {
       return;
@@ -213,6 +214,37 @@ export function ComicGallery({
               </button>
             </div>
           </div>
+        ) : currentItem.kind === "last" ? (
+          <div className="relative aspect-[2/3] w-full overflow-hidden rounded-[8px] bg-white/5 sm:rounded-[24px]">
+            {!isCurrentImageLoaded ? (
+              <span className="absolute inset-0 z-10 grid place-items-center bg-navy/35">
+                <img
+                  src={loadingImageSrc}
+                  alt="最後の画像を読み込み中"
+                  className="w-[120px] max-w-[35%] object-contain opacity-90 sm:w-[160px]"
+                />
+              </span>
+            ) : null}
+            <img
+              key={`${currentItem.src}-${retryVersion}`}
+              src={currentImageSrc}
+              alt={currentItem.alt}
+              onLoad={() => setIsCurrentImageLoaded(true)}
+              onError={() => {
+                setFailedImage(currentItem.src);
+                setIsCurrentImageLoaded(false);
+              }}
+              className={`absolute inset-x-0 top-0 h-auto w-full rounded-[8px] object-contain object-top transition-opacity duration-300 sm:rounded-[24px] ${isCurrentImageLoaded ? "opacity-100" : "opacity-0"}`}
+            />
+            <a
+              href={xUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="absolute bottom-8 left-1/2 z-20 -translate-x-1/2 rounded-full border border-[#89cfff]/50 bg-navy/45 px-5 py-3 text-[12px] tracking-[0.18em] text-mist backdrop-blur-sm transition hover:border-[#89cfff] hover:bg-[#89cfff]/10 hover:text-white"
+            >
+              Xはこちら
+            </a>
+          </div>
         ) : (
           <button
             type="button"
@@ -255,19 +287,6 @@ export function ComicGallery({
           </button>
         )}
       </div>
-
-      {galleryItems[currentIndex].kind === "last" ? (
-        <div className="pt-1 text-center">
-          <a
-            href={xUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center justify-center rounded-full border border-[#89cfff]/40 px-5 py-3 text-[12px] tracking-[0.18em] text-mist transition hover:border-[#89cfff] hover:bg-[#89cfff]/10 hover:text-white"
-          >
-            Xはこちら
-          </a>
-        </div>
-      ) : null}
 
       <div className="flex items-center justify-between gap-3 text-[11px] tracking-[0.28em] text-white/60">
         <button

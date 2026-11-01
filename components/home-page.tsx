@@ -125,33 +125,6 @@ export function HomePage({ comics, heroImages }: HomePageProps) {
         </section>
 
         <section className="mx-auto w-full max-w-6xl px-5 pb-20 sm:px-8 lg:px-14">
-          <RevealSection>
-            <div className="mb-8 max-w-[34rem] text-left">
-              <p className="text-[10px] uppercase tracking-[0.32em] text-dusk/70">
-                Characters
-              </p>
-            </div>
-          </RevealSection>
-
-          <div className="grid grid-cols-2 gap-3 sm:gap-6">
-            <CharacterCard
-              name="海夢"
-              romanized="MARIN / 155cm"
-              intro="中古のオープンカーに憑いてきた呪縛霊の女の子。好きな音楽はシティポップ。"
-              concern="最近の悩み：ご主人がお供え物をしてくれない。"
-              image={`/images/profile/${characterSet}-marin.webp`}
-            />
-            <CharacterCard
-              name="ご主人"
-              romanized="GOSHUJIN / 178cm"
-              intro="中古のロードスターを購入した社会人。趣味なし、恋人なし。平凡な日常を送っていた。"
-              concern="最近の悩み：中古車に幽霊がついてきた。"
-              image={`/images/profile/${characterSet}-owner.webp`}
-            />
-          </div>
-        </section>
-
-        <section className="mx-auto w-full max-w-6xl px-5 pb-20 sm:px-8 lg:px-14">
           <RevealSection className="mb-7">
             <div className="mb-6 max-w-[30rem] text-left">
               <p className="text-[10px] uppercase tracking-[0.32em] text-dusk/70">
@@ -213,6 +186,33 @@ export function HomePage({ comics, heroImages }: HomePageProps) {
               </a>
             </div>
           </RevealSection>
+        </section>
+
+        <section className="mx-auto w-full max-w-6xl px-5 pb-20 sm:px-8 lg:px-14">
+          <RevealSection>
+            <div className="mb-8 max-w-[34rem] text-left">
+              <p className="text-[10px] uppercase tracking-[0.32em] text-dusk/70">
+                Characters
+              </p>
+            </div>
+          </RevealSection>
+
+          <div className="grid grid-cols-2 gap-3 sm:gap-6">
+            <CharacterCard
+              name="海夢"
+              romanized="MARIN / 155cm"
+              intro="中古のオープンカーに憑いてきた呪縛霊の女の子。好きな音楽はシティポップ。"
+              concern="最近の悩み：ご主人がお供え物をしてくれない。"
+              image={`/images/profile/${characterSet}-marin.webp`}
+            />
+            <CharacterCard
+              name="ご主人"
+              romanized="GOSHUJIN / 178cm"
+              intro="中古のオープンカーを購入した社会人。趣味なし、恋人なし。平凡な日常を送っていた。"
+              concern="最近の悩み：中古車に幽霊がついてきた。"
+              image={`/images/profile/${characterSet}-owner.webp`}
+            />
+          </div>
         </section>
 
         <RevealSection className="mx-auto w-full max-w-6xl px-5 pb-16 sm:px-8 lg:px-14" delayMs={160}>
