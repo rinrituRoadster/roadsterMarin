@@ -1,6 +1,6 @@
-import { readdirSync } from "fs";
 import { statSync } from "fs";
 import path from "path";
+import comicManifest from "@/lib/comic-manifest.json";
 
 export type ComicEntry = {
   id: string;
@@ -18,8 +18,7 @@ const withBasePath = (value: string) =>
 export function getComicEntries(): ComicEntry[] {
   const comicsDir = path.join(process.cwd(), "public", "comics");
 
-  return readdirSync(comicsDir)
-    .filter((fileName) => /^\d+\.webp$/.test(fileName))
+  return comicManifest
     .map((fileName) => {
       const match = fileName.match(/^(\d+)/);
       const number = match ? Number(match[1]) : Number.MAX_SAFE_INTEGER;

@@ -212,7 +212,7 @@ test("sitemapにトップページと全話のURLが含まれている", async (
 
   assert.equal(locations[0], "https://rinrituroadster.github.io/roadsterMarin/");
   assert.ok(locations.includes("https://rinrituroadster.github.io/roadsterMarin/comic/001/"));
-  assert.ok(locations.includes("https://rinrituroadster.github.io/roadsterMarin/comic/062/"));
+  assert.ok(locations.includes("https://rinrituroadster.github.io/roadsterMarin/comic/061/"));
   const comicFiles = (await readdir(publicComicsDir)).filter((fileName) =>
     /^\d+\.webp$/.test(fileName)
   );

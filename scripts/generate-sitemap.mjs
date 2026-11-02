@@ -1,10 +1,9 @@
-import { readdirSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 const siteUrl = "https://rinrituroadster.github.io/roadsterMarin";
-const comicsDirectory = path.join(process.cwd(), "public", "comics");
-const episodeNumbers = readdirSync(comicsDirectory)
-  .filter((fileName) => /^\d+\.webp$/.test(fileName))
+const manifest = JSON.parse(readFileSync(path.join(process.cwd(), "lib", "comic-manifest.json"), "utf8"));
+const episodeNumbers = manifest
   .map((fileName) => Number(fileName.slice(0, -5)))
   .sort((a, b) => a - b);
 
