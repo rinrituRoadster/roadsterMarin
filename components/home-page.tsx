@@ -145,7 +145,6 @@ export function HomePage({ comics, heroImages }: HomePageProps) {
               lastImageSrc={withBasePath("/images/last.webp")}
               xUrl={X_URL}
               loadingImageSrc={withBasePath("/images/loading.webp")}
-              successImageSrc={withBasePath("/images/success.webp")}
             />
           </RevealSection>
         </section>

@@ -12,28 +12,35 @@ export type GalleryItem = {
 
 type Options = { items: ComicEntry[]; lastImageSrc: string };
 
-const ITEMS_PER_PAGE = 5;
+const PREFETCH_COUNT = 5;
 const READ_PROGRESS_KEY = "marin-last-read";
-const BATCH_LOADING_MS = 900;
-const BATCH_SUCCESS_MS = 700;
 
 export function useComicGallery({ items, lastImageSrc }: Options) {
-  const galleryItems = useMemo<GalleryItem[]>(() => [
-    ...items.map((item) => ({ id: item.id, src: item.src, alt: item.alt, kind: "comic" as const })),
-    { id: "comic-last", src: lastImageSrc, alt: "Last slide", kind: "last" as const }
-  ], [items, lastImageSrc]);
+  const galleryItems = useMemo<GalleryItem[]>(
+    () => [
+      ...items.map((item) => ({
+        id: item.id,
+        src: item.src,
+        alt: item.alt,
+        kind: "comic" as const,
+      })),
+      { id: "comic-last", src: lastImageSrc, alt: "Last slide", kind: "last" as const },
+    ],
+    [items, lastImageSrc],
+  );
   const [currentIndex, setCurrentIndex] = useState(0);
   const [hasRestoredProgress, setHasRestoredProgress] = useState(false);
   const [failedImage, setFailedImage] = useState<string | null>(null);
   const [isCurrentImageLoaded, setIsCurrentImageLoaded] = useState(false);
   const [retryVersion, setRetryVersion] = useState(0);
-  const [batchPhase, setBatchPhase] = useState<"idle" | "loading" | "success">("idle");
-  const isTransitioning = useRef(false);
+  const prefetchedSources = useRef(new Set<string>());
 
   useEffect(() => {
     try {
       const savedIndex = Number.parseInt(window.localStorage.getItem(READ_PROGRESS_KEY) ?? "", 10);
-      if (Number.isInteger(savedIndex)) setCurrentIndex(Math.min(Math.max(savedIndex, 0), galleryItems.length - 1));
+      if (Number.isInteger(savedIndex)) {
+        setCurrentIndex(Math.min(Math.max(savedIndex, 0), galleryItems.length - 1));
+      }
     } catch {
       // Ignore storage restrictions.
     } finally {
@@ -57,49 +64,37 @@ export function useComicGallery({ items, lastImageSrc }: Options) {
       : currentItem.src
     : "";
   const isCurrentImageFailed = currentItem !== null && failedImage === currentItem.src;
-  const wait = (duration: number) => new Promise<void>((resolve) => window.setTimeout(resolve, duration));
 
-  const preloadBatch = (targetIndex: number) => {
-    const start = Math.floor(targetIndex / ITEMS_PER_PAGE) * ITEMS_PER_PAGE;
-    return Promise.all(galleryItems.slice(start, start + ITEMS_PER_PAGE).map((item) => new Promise<string | null>((resolve) => {
+  const prefetchNextItems = (startIndex: number) => {
+    galleryItems.slice(startIndex, startIndex + PREFETCH_COUNT).forEach((item) => {
+      if (prefetchedSources.current.has(item.src)) return;
+      prefetchedSources.current.add(item.src);
+
       const image = new window.Image();
-      image.onload = () => resolve(null);
-      image.onerror = () => resolve(item.src);
+      image.onload = () => undefined;
+      image.onerror = () => {
+        prefetchedSources.current.delete(item.src);
+      };
       image.src = item.src;
-    }))).then((failed) => failed.find(Boolean) ?? null);
+    });
   };
 
-  const goToIndex = async (nextIndex: number) => {
-    if (!currentItem || nextIndex < 0 || nextIndex >= galleryItems.length || nextIndex === currentIndex || isTransitioning.current) return;
-    if (Math.floor(currentIndex / ITEMS_PER_PAGE) === Math.floor(nextIndex / ITEMS_PER_PAGE)) {
-      setIsCurrentImageLoaded(false);
-      setCurrentIndex(nextIndex);
-      return;
-    }
-    isTransitioning.current = true;
-    setBatchPhase("loading");
-    setIsCurrentImageLoaded(false);
-    const [failedSource] = await Promise.all([preloadBatch(nextIndex), wait(BATCH_LOADING_MS)]);
-    if (failedSource) {
-      setCurrentIndex(nextIndex);
-      setFailedImage(failedSource);
-      setBatchPhase("idle");
-      isTransitioning.current = false;
-      return;
-    }
-    setBatchPhase("success");
-    await wait(BATCH_SUCCESS_MS);
-    setCurrentIndex(nextIndex);
+  const markCurrentImageLoaded = () => {
+    setFailedImage(null);
     setIsCurrentImageLoaded(true);
-    setBatchPhase("idle");
-    isTransitioning.current = false;
+    window.setTimeout(() => prefetchNextItems(currentIndex), 0);
   };
 
   const selectIndex = (index: number) => {
     setIsCurrentImageLoaded(false);
-    setCurrentIndex(Math.min(Math.max(index, 0), galleryItems.length - 1));
     setFailedImage(null);
     setRetryVersion(0);
+    setCurrentIndex(Math.min(Math.max(index, 0), galleryItems.length - 1));
+  };
+
+  const goToIndex = (nextIndex: number) => {
+    if (!currentItem || nextIndex < 0 || nextIndex >= galleryItems.length || nextIndex === currentIndex) return;
+    selectIndex(nextIndex);
   };
 
   return {
@@ -112,16 +107,16 @@ export function useComicGallery({ items, lastImageSrc }: Options) {
     isCurrentImageFailed,
     isCurrentImageLoaded,
     setIsCurrentImageLoaded,
+    markCurrentImageLoaded,
     setFailedImage,
     retryCurrentImage: () => {
       setRetryVersion(Date.now());
       setFailedImage(null);
       setIsCurrentImageLoaded(false);
     },
-    batchPhase,
-    showPrevious: () => void goToIndex(Math.max(currentIndex - 1, 0)),
-    showNext: () => void goToIndex(Math.min(currentIndex + 1, galleryItems.length - 1)),
+    showPrevious: () => goToIndex(Math.max(currentIndex - 1, 0)),
+    showNext: () => goToIndex(Math.min(currentIndex + 1, galleryItems.length - 1)),
     goToIndex,
-    selectIndex
+    selectIndex,
   };
 }

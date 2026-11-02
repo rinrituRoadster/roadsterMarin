@@ -9,10 +9,9 @@ type ComicGalleryProps = {
   lastImageSrc: string;
   xUrl: string;
   loadingImageSrc: string;
-  successImageSrc: string;
 };
 
-export function ComicGallery({ items, lastImageSrc, xUrl, loadingImageSrc, successImageSrc }: ComicGalleryProps) {
+export function ComicGallery({ items, lastImageSrc, xUrl, loadingImageSrc }: ComicGalleryProps) {
   const gallery = useComicGallery({ items, lastImageSrc });
   const currentItem = gallery.currentItem;
 
@@ -30,8 +29,7 @@ export function ComicGallery({ items, lastImageSrc, xUrl, loadingImageSrc, succe
       src={gallery.currentImageSrc}
       alt={currentItem.alt}
       onLoad={() => {
-        gallery.setFailedImage(null);
-        gallery.setIsCurrentImageLoaded(true);
+        gallery.markCurrentImageLoaded();
       }}
       onError={() => {
         gallery.setFailedImage(currentItem.src);
@@ -43,16 +41,6 @@ export function ComicGallery({ items, lastImageSrc, xUrl, loadingImageSrc, succe
 
   return (
     <div className="space-y-5">
-      {gallery.batchPhase !== "idle" ? (
-        <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-navy/90 px-6">
-          <img
-            src={gallery.batchPhase === "loading" ? loadingImageSrc : successImageSrc}
-            alt={gallery.batchPhase === "loading" ? "Loading next comics" : "Comics loaded"}
-            className={`w-[190px] max-w-[48vw] object-contain sm:w-[230px] ${gallery.batchPhase === "success" ? "animate-pulseSoft" : "animate-reveal"}`}
-          />
-        </div>
-      ) : null}
-
       <div className="-mx-4 overflow-hidden rounded-[12px] border border-white/10 bg-white/5 p-[2px] shadow-float backdrop-blur-md sm:mx-0 sm:rounded-[28px] sm:p-2">
         {gallery.isCurrentImageFailed ? (
           <div className="flex aspect-[2/3] w-full items-center justify-center rounded-[8px] bg-white/5 px-6 text-center sm:rounded-[24px]">
@@ -68,7 +56,7 @@ export function ComicGallery({ items, lastImageSrc, xUrl, loadingImageSrc, succe
               key={`${currentItem.src}-${gallery.currentIndex}`}
               src={gallery.currentImageSrc}
               alt={currentItem.alt}
-              onLoad={() => gallery.setIsCurrentImageLoaded(true)}
+              onLoad={gallery.markCurrentImageLoaded}
               onError={() => {
                 gallery.setFailedImage(currentItem.src);
                 gallery.setIsCurrentImageLoaded(false);
