@@ -50,20 +50,31 @@ export function ComicGallery({ items, lastImageSrc, xUrl, loadingImageSrc }: Com
             </div>
           </div>
         ) : currentItem.kind === "last" ? (
-          <div className="relative aspect-[2/3] w-full overflow-hidden rounded-[8px] bg-white/5 sm:rounded-[24px]">
+          <div
+            className="relative flex aspect-[2/3] w-full items-center justify-center overflow-hidden rounded-[8px] bg-white/5 sm:rounded-[24px]"
+            onClick={(event) => {
+              if (event.target instanceof HTMLElement && event.target.closest("a")) return;
+              const rect = event.currentTarget.getBoundingClientRect();
+              if (event.clientX - rect.left < rect.width / 2) {
+                gallery.goToIndex(Math.max(gallery.galleryItems.length - 2, 0));
+              }
+            }}
+          >
             {!gallery.isCurrentImageLoaded ? loadingPlaceholder("最後の画像を読み込み中") : null}
-            <img
-              key={`${currentItem.src}-${gallery.currentIndex}`}
-              src={gallery.currentImageSrc}
-              alt={currentItem.alt}
-              onLoad={gallery.markCurrentImageLoaded}
-              onError={() => {
-                gallery.setFailedImage(currentItem.src);
-                gallery.setIsCurrentImageLoaded(false);
-              }}
-              className={`absolute inset-x-0 top-0 h-auto w-full rounded-[8px] object-contain object-top transition-opacity duration-300 sm:rounded-[24px] ${gallery.isCurrentImageLoaded ? "opacity-100" : "opacity-0"}`}
-            />
-            <a href={xUrl} target="_blank" rel="noopener noreferrer" className="absolute bottom-8 left-1/2 z-20 -translate-x-1/2 rounded-full border border-[#89cfff]/50 bg-navy/45 px-5 py-3 text-[12px] tracking-[0.18em] text-mist backdrop-blur-sm transition hover:border-[#89cfff] hover:bg-[#89cfff]/10 hover:text-white">Xはこちら</a>
+            <div className="relative z-10 flex w-full flex-col items-center justify-center gap-5 px-2">
+              <img
+                key={`${currentItem.src}-${gallery.currentIndex}`}
+                src={gallery.currentImageSrc}
+                alt={currentItem.alt}
+                onLoad={gallery.markCurrentImageLoaded}
+                onError={() => {
+                  gallery.setFailedImage(currentItem.src);
+                  gallery.setIsCurrentImageLoaded(false);
+                }}
+                className={`block h-auto w-full rounded-[8px] object-contain transition-opacity duration-300 sm:rounded-[24px] ${gallery.isCurrentImageLoaded ? "opacity-100" : "opacity-0"}`}
+              />
+              <a href={xUrl} target="_blank" rel="noopener noreferrer" className="rounded-full border border-[#89cfff]/50 bg-navy/45 px-5 py-3 text-[12px] tracking-[0.18em] text-mist backdrop-blur-sm transition hover:border-[#89cfff] hover:bg-[#89cfff]/10 hover:text-white">Xはこちら</a>
+            </div>
           </div>
         ) : (
           <button
@@ -87,7 +98,7 @@ export function ComicGallery({ items, lastImageSrc, xUrl, loadingImageSrc }: Com
       </div>
 
       <div className="space-y-2">
-        <div className="flex items-center justify-between text-[10px] tracking-[0.2em] text-white/45"><span>1話</span><span>最終</span></div>
+        <div className="flex items-center justify-between text-[10px] tracking-[0.2em] text-white/45"><span>1話</span><span>最新刊</span></div>
         <input
           aria-label="漫画の話数を選択"
           aria-valuetext={`${gallery.currentIndex + 1} / ${gallery.galleryItems.length}`}
