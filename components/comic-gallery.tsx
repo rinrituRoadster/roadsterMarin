@@ -3,6 +3,7 @@
 import type { CSSProperties } from "react";
 import type { ComicEntry } from "@/lib/comics";
 import { useComicGallery } from "@/components/use-comic-gallery";
+import { trackEvent } from "@/lib/analytics";
 
 type ComicGalleryProps = {
   items: ComicEntry[];
@@ -53,7 +54,7 @@ export function ComicGallery({ items, lastImageSrc, xUrl, loadingImageSrc }: Com
               if (event.target instanceof HTMLElement && event.target.closest("a")) return;
               const rect = event.currentTarget.getBoundingClientRect();
               if (event.clientX - rect.left < rect.width / 2) {
-                gallery.goToIndex(Math.max(gallery.galleryItems.length - 2, 0));
+                gallery.goToIndex(Math.max(gallery.galleryItems.length - 2, 0), "tap");
               }
             }}
           >
@@ -69,7 +70,7 @@ export function ComicGallery({ items, lastImageSrc, xUrl, loadingImageSrc }: Com
                 onError={() => gallery.markCurrentImageFailed(currentItem.src)}
                 className={`block h-auto w-full rounded-[8px] object-contain transition-opacity duration-300 sm:rounded-[24px] ${gallery.isCurrentImageLoaded ? "opacity-100" : "opacity-0"}`}
               />
-              <a href={xUrl} target="_blank" rel="noopener noreferrer" className="rounded-full border border-[#89cfff]/50 bg-navy/45 px-5 py-3 text-[12px] tracking-[0.18em] text-mist backdrop-blur-sm transition hover:border-[#89cfff] hover:bg-[#89cfff]/10 hover:text-white">Xはこちら</a>
+              <a href={xUrl} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("x_click", { destination: "x" })} className="rounded-full border border-[#89cfff]/50 bg-navy/45 px-5 py-3 text-[12px] tracking-[0.18em] text-mist backdrop-blur-sm transition hover:border-[#89cfff] hover:bg-[#89cfff]/10 hover:text-white">Xはこちら</a>
             </div>
           </div>
         ) : (
@@ -77,7 +78,7 @@ export function ComicGallery({ items, lastImageSrc, xUrl, loadingImageSrc }: Com
             type="button"
             onClick={(event) => {
               const rect = event.currentTarget.getBoundingClientRect();
-              gallery.goToIndex(event.clientX - rect.left >= rect.width / 2 ? Math.min(gallery.currentIndex + 1, gallery.galleryItems.length - 1) : Math.max(gallery.currentIndex - 1, 0));
+              gallery.goToIndex(event.clientX - rect.left >= rect.width / 2 ? Math.min(gallery.currentIndex + 1, gallery.galleryItems.length - 1) : Math.max(gallery.currentIndex - 1, 0), "tap");
             }}
             className="relative block aspect-[2/3] w-full overflow-hidden rounded-[8px] text-left sm:rounded-[24px]"
           >
@@ -101,7 +102,7 @@ export function ComicGallery({ items, lastImageSrc, xUrl, loadingImageSrc }: Com
           className="comic-progress w-full"
           max={gallery.galleryItems.length - 1}
           min="0"
-          onChange={(event) => gallery.selectIndex(Number(event.target.value))}
+          onChange={(event) => gallery.selectIndex(Number(event.target.value), "slider")}
           step="1"
           style={{ "--progress": `${(gallery.currentIndex / Math.max(gallery.galleryItems.length - 1, 1)) * 100}%` } as CSSProperties}
           type="range"

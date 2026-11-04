@@ -194,6 +194,20 @@ test("Google AnalyticsのGoogle tagが静的HTMLに含まれている", async ()
   assert.doesNotMatch(html, /GTM-N9LN9CDZ/);
 });
 
+test("漫画分析用の4イベントが静的JavaScriptに含まれている", async () => {
+  const files = await readdir(path.join(outDir, "_next"), { recursive: true });
+  const scripts = files.filter((fileName) => fileName.endsWith(".js"));
+  const source = (
+    await Promise.all(
+      scripts.map((fileName) => readFile(path.join(outDir, "_next", fileName), "utf8"))
+    )
+  ).join("\n");
+
+  for (const eventName of ["comic_view", "comic_time", "x_click", "line_click"]) {
+    assert.match(source, new RegExp(eventName), `${eventName} が静的JavaScriptにありません`);
+  }
+});
+
 test("各話ページが静的生成され、画像と前後リンクを含んでいる", async () => {
   const first = await readFile(path.join(outDir, "comic", "001", "index.html"), "utf8");
   const second = await readFile(path.join(outDir, "comic", "002", "index.html"), "utf8");

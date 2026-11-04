@@ -5,6 +5,7 @@ import { ComicGallery } from "@/components/comic-gallery";
 import { RevealSection } from "@/components/reveal-section";
 import type { ComicEntry } from "@/lib/comics";
 import { LINE_STAMP_URL, withBasePath, X_URL } from "@/lib/site";
+import { trackEvent } from "@/lib/analytics";
 
 const LOADING_MS = 1500;
 const SUCCESS_MS = 1000;
@@ -179,6 +180,7 @@ export function HomePage({ comics, heroImages }: HomePageProps) {
                 href={LINE_STAMP_URL}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackEvent("line_click", { destination: "line_stamp" })}
                 className="mt-6 inline-flex rounded-full border border-white/35 px-5 py-3 text-xs tracking-[0.14em] text-white/75 transition hover:border-[#89cfff] hover:bg-[#89cfff]/10 hover:text-white"
               >
                 LINEスタンプを見る
@@ -228,6 +230,7 @@ export function HomePage({ comics, heroImages }: HomePageProps) {
               href={X_URL}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackEvent("x_click", { destination: "x" })}
               aria-label="Open X account"
               className="grid min-h-14 min-w-14 place-items-center rounded-full border border-white/55 bg-transparent px-5 text-sm tracking-[0.12em] text-white transition duration-500 hover:border-[#89cfff] hover:bg-[#89cfff]/10 hover:shadow-glow"
             >

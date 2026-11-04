@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ComicEntry } from "@/lib/comics";
+import { trackEvent } from "@/lib/analytics";
 
 export type GalleryItem = {
   id: string;
@@ -11,6 +12,7 @@ export type GalleryItem = {
 };
 
 type Options = { items: ComicEntry[]; lastImageSrc: string };
+type NavigationMethod = "initial" | "resume" | "next" | "previous" | "tap" | "slider";
 
 const PREFETCH_COUNT = 5;
 const IMAGE_LOAD_TIMEOUT_MS = 5000;
@@ -36,11 +38,15 @@ export function useComicGallery({ items, lastImageSrc }: Options) {
   const [retryVersion, setRetryVersion] = useState(0);
   const prefetchedSources = useRef(new Set<string>());
   const currentItemRef = useRef<GalleryItem | null>(null);
+  const navigationMethodRef = useRef<NavigationMethod>("initial");
+  const viewSessionRef = useRef(0);
+  const trackedViewRef = useRef<string | null>(null);
 
   useEffect(() => {
     try {
       const savedIndex = Number.parseInt(window.localStorage.getItem(READ_PROGRESS_KEY) ?? "", 10);
       if (Number.isInteger(savedIndex)) {
+        navigationMethodRef.current = "resume";
         setCurrentIndex(Math.min(Math.max(savedIndex, 0), galleryItems.length - 1));
       }
     } catch {
@@ -97,6 +103,15 @@ export function useComicGallery({ items, lastImageSrc }: Options) {
     if (currentItemRef.current?.src !== source) return;
     setFailedImage(null);
     setIsCurrentImageLoaded(true);
+    const item = currentItemRef.current;
+    const viewKey = `${viewSessionRef.current}:${source}`;
+    if (item?.kind === "comic" && trackedViewRef.current !== viewKey) {
+      trackedViewRef.current = viewKey;
+      trackEvent("comic_view", {
+        comic_number: item.id.replace(/^comic-/, "").replace(/\.webp$/i, ""),
+        navigation_method: navigationMethodRef.current
+      });
+    }
     window.setTimeout(() => prefetchNextItems(currentIndex), 0);
   };
 
@@ -106,16 +121,36 @@ export function useComicGallery({ items, lastImageSrc }: Options) {
     setIsCurrentImageLoaded(false);
   };
 
-  const selectIndex = (index: number) => {
+  useEffect(() => {
+    if (!currentItem || currentItem.kind !== "comic" || !isCurrentImageLoaded) return;
+
+    let elapsedSeconds = 0;
+    const timerId = window.setInterval(() => {
+      if (document.visibilityState !== "visible") return;
+      elapsedSeconds += 1;
+      if (elapsedSeconds % 10 === 0) {
+        trackEvent("comic_time", {
+          comic_number: currentItem.id.replace(/^comic-/, "").replace(/\.webp$/i, ""),
+          duration_seconds: 10
+        });
+      }
+    }, 1000);
+
+    return () => window.clearInterval(timerId);
+  }, [currentItem, isCurrentImageLoaded]);
+
+  const selectIndex = (index: number, navigationMethod: NavigationMethod = "slider") => {
+    navigationMethodRef.current = navigationMethod;
+    viewSessionRef.current += 1;
     setIsCurrentImageLoaded(false);
     setFailedImage(null);
     setRetryVersion(0);
     setCurrentIndex(Math.min(Math.max(index, 0), galleryItems.length - 1));
   };
 
-  const goToIndex = (nextIndex: number) => {
+  const goToIndex = (nextIndex: number, navigationMethod: NavigationMethod = "tap") => {
     if (!currentItem || nextIndex < 0 || nextIndex >= galleryItems.length || nextIndex === currentIndex) return;
-    selectIndex(nextIndex);
+    selectIndex(nextIndex, navigationMethod);
   };
 
   return {
@@ -136,8 +171,8 @@ export function useComicGallery({ items, lastImageSrc }: Options) {
       setFailedImage(null);
       setIsCurrentImageLoaded(false);
     },
-    showPrevious: () => goToIndex(Math.max(currentIndex - 1, 0)),
-    showNext: () => goToIndex(Math.min(currentIndex + 1, galleryItems.length - 1)),
+    showPrevious: () => goToIndex(Math.max(currentIndex - 1, 0), "previous"),
+    showNext: () => goToIndex(Math.min(currentIndex + 1, galleryItems.length - 1), "next"),
     goToIndex,
     selectIndex,
   };
