@@ -13,6 +13,7 @@ export type GalleryItem = {
 type Options = { items: ComicEntry[]; lastImageSrc: string };
 
 const PREFETCH_COUNT = 5;
+const IMAGE_LOAD_TIMEOUT_MS = 5000;
 const READ_PROGRESS_KEY = "marin-last-read";
 
 export function useComicGallery({ items, lastImageSrc }: Options) {
@@ -34,6 +35,7 @@ export function useComicGallery({ items, lastImageSrc }: Options) {
   const [isCurrentImageLoaded, setIsCurrentImageLoaded] = useState(false);
   const [retryVersion, setRetryVersion] = useState(0);
   const prefetchedSources = useRef(new Set<string>());
+  const currentItemRef = useRef<GalleryItem | null>(null);
 
   useEffect(() => {
     try {
@@ -64,6 +66,18 @@ export function useComicGallery({ items, lastImageSrc }: Options) {
       : currentItem.src
     : "";
   const isCurrentImageFailed = currentItem !== null && failedImage === currentItem.src;
+  currentItemRef.current = currentItem;
+
+  useEffect(() => {
+    if (!currentItem) return;
+    const timeoutId = window.setTimeout(() => {
+      if (currentItemRef.current?.src !== currentItem.src || isCurrentImageLoaded) return;
+      setFailedImage(currentItem.src);
+      setIsCurrentImageLoaded(false);
+    }, IMAGE_LOAD_TIMEOUT_MS);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [currentImageSrc, currentItem, isCurrentImageLoaded]);
 
   const prefetchNextItems = (startIndex: number) => {
     galleryItems.slice(startIndex, startIndex + PREFETCH_COUNT).forEach((item) => {
@@ -79,10 +93,17 @@ export function useComicGallery({ items, lastImageSrc }: Options) {
     });
   };
 
-  const markCurrentImageLoaded = () => {
+  const markCurrentImageLoaded = (source: string) => {
+    if (currentItemRef.current?.src !== source) return;
     setFailedImage(null);
     setIsCurrentImageLoaded(true);
     window.setTimeout(() => prefetchNextItems(currentIndex), 0);
+  };
+
+  const markCurrentImageFailed = (source: string) => {
+    if (currentItemRef.current?.src !== source) return;
+    setFailedImage(source);
+    setIsCurrentImageLoaded(false);
   };
 
   const selectIndex = (index: number) => {
@@ -108,6 +129,7 @@ export function useComicGallery({ items, lastImageSrc }: Options) {
     isCurrentImageLoaded,
     setIsCurrentImageLoaded,
     markCurrentImageLoaded,
+    markCurrentImageFailed,
     setFailedImage,
     retryCurrentImage: () => {
       setRetryVersion(Date.now());

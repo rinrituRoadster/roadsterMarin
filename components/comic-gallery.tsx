@@ -28,13 +28,10 @@ export function ComicGallery({ items, lastImageSrc, xUrl, loadingImageSrc }: Com
       key={`${currentItem.src}-${gallery.currentIndex}`}
       src={gallery.currentImageSrc}
       alt={currentItem.alt}
-      onLoad={() => {
-        gallery.markCurrentImageLoaded();
-      }}
-      onError={() => {
-        gallery.setFailedImage(currentItem.src);
-        gallery.setIsCurrentImageLoaded(false);
-      }}
+      loading="eager"
+      fetchPriority="high"
+      onLoad={() => gallery.markCurrentImageLoaded(currentItem.src)}
+      onError={() => gallery.markCurrentImageFailed(currentItem.src)}
       className={`block h-full w-full rounded-[8px] object-contain transition-opacity duration-300 sm:rounded-[24px] ${gallery.isCurrentImageLoaded ? "opacity-100" : "opacity-0"}`}
     />
   );
@@ -66,11 +63,10 @@ export function ComicGallery({ items, lastImageSrc, xUrl, loadingImageSrc }: Com
                 key={`${currentItem.src}-${gallery.currentIndex}`}
                 src={gallery.currentImageSrc}
                 alt={currentItem.alt}
-                onLoad={gallery.markCurrentImageLoaded}
-                onError={() => {
-                  gallery.setFailedImage(currentItem.src);
-                  gallery.setIsCurrentImageLoaded(false);
-                }}
+                loading="eager"
+                fetchPriority="high"
+                onLoad={() => gallery.markCurrentImageLoaded(currentItem.src)}
+                onError={() => gallery.markCurrentImageFailed(currentItem.src)}
                 className={`block h-auto w-full rounded-[8px] object-contain transition-opacity duration-300 sm:rounded-[24px] ${gallery.isCurrentImageLoaded ? "opacity-100" : "opacity-0"}`}
               />
               <a href={xUrl} target="_blank" rel="noopener noreferrer" className="rounded-full border border-[#89cfff]/50 bg-navy/45 px-5 py-3 text-[12px] tracking-[0.18em] text-mist backdrop-blur-sm transition hover:border-[#89cfff] hover:bg-[#89cfff]/10 hover:text-white">Xはこちら</a>
