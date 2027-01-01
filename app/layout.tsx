@@ -68,16 +68,17 @@ export default function RootLayout({
     <html lang="ja">
       <body>
         <Script id="google-tag-data-layer" strategy="beforeInteractive">
-          {`window.dataLayer = window.dataLayer || [];
+          {`if (window.location.hostname === 'rinrituroadster.github.io') {
+window.dataLayer = window.dataLayer || [];
 window.gtag = window.gtag || function(){window.dataLayer.push(arguments);};
 window.gtag('js', new Date());
-window.gtag('config', '${GOOGLE_ANALYTICS_ID}');`}
+window.gtag('config', '${GOOGLE_ANALYTICS_ID}');
+var googleTag = document.createElement('script');
+googleTag.async = true;
+googleTag.src = 'https://www.googletagmanager.com/gtag/js?id=${GOOGLE_ANALYTICS_ID}';
+document.head.appendChild(googleTag);
+}`}
         </Script>
-        <Script
-          id="google-analytics"
-          src={`https://www.googletagmanager.com/gtag/js?id=${GOOGLE_ANALYTICS_ID}`}
-          strategy="afterInteractive"
-        />
         {children}
       </body>
     </html>
