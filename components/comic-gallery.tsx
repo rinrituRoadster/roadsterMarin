@@ -7,12 +7,14 @@ import { trackEvent } from "@/lib/analytics";
 
 type ComicGalleryProps = {
   items: ComicEntry[];
+  locale?: "ja" | "en";
   lastImageSrc: string;
   xUrl: string;
   loadingImageSrc: string;
 };
 
-export function ComicGallery({ items, lastImageSrc, xUrl, loadingImageSrc }: ComicGalleryProps) {
+export function ComicGallery({ items, lastImageSrc, xUrl, loadingImageSrc, locale = "ja" }: ComicGalleryProps) {
+  const t = (ja: string, en: string) => locale === "en" ? en : ja;
   const gallery = useComicGallery({ items, lastImageSrc });
   const currentItem = gallery.currentItem;
 
@@ -28,7 +30,7 @@ export function ComicGallery({ items, lastImageSrc, xUrl, loadingImageSrc }: Com
     <img
       key={`${currentItem.src}-${gallery.currentIndex}`}
       src={gallery.currentImageSrc}
-      alt={currentItem.alt}
+      alt={locale === "en" ? currentItem.kind === "last" ? "Latest episode reached" : `Marin comic episode ${gallery.currentIndex + 1} (Japanese)` : currentItem.alt}
       loading="eager"
       fetchPriority="high"
       onLoad={() => gallery.markCurrentImageLoaded(currentItem.src)}
@@ -43,8 +45,8 @@ export function ComicGallery({ items, lastImageSrc, xUrl, loadingImageSrc }: Com
         {gallery.isCurrentImageFailed ? (
           <div className="flex aspect-[2/3] w-full items-center justify-center rounded-[8px] bg-white/5 px-6 text-center sm:rounded-[24px]">
             <div>
-              <p className="text-sm tracking-[0.12em] text-white/70">画像を読み込めませんでした。</p>
-              <button type="button" onClick={gallery.retryCurrentImage} className="mt-5 rounded-full border border-mist/60 px-6 py-3 text-xs tracking-[0.2em] text-mist transition hover:bg-white/10">リロード！</button>
+              <p className="text-sm tracking-[0.12em] text-white/70">{t("画像を読み込めませんでした。", "The image could not be loaded.")}</p>
+              <button type="button" onClick={gallery.retryCurrentImage} className="mt-5 rounded-full border border-mist/60 px-6 py-3 text-xs tracking-[0.2em] text-mist transition hover:bg-white/10">{t("リロード！", "Try again")}</button>
             </div>
           </div>
         ) : currentItem.kind === "last" ? (
@@ -58,19 +60,19 @@ export function ComicGallery({ items, lastImageSrc, xUrl, loadingImageSrc }: Com
               }
             }}
           >
-            {!gallery.isCurrentImageLoaded ? loadingPlaceholder("最後の画像を読み込み中") : null}
+            {!gallery.isCurrentImageLoaded ? loadingPlaceholder(t("最後の画像を読み込み中", "Loading the final image")) : null}
             <div className="relative z-10 flex w-full flex-col items-center justify-center gap-5 px-2">
               <img
                 key={`${currentItem.src}-${gallery.currentIndex}`}
                 src={gallery.currentImageSrc}
-                alt={currentItem.alt}
+                alt={locale === "en" ? currentItem.kind === "last" ? "Latest episode reached" : `Marin comic episode ${gallery.currentIndex + 1} (Japanese)` : currentItem.alt}
                 loading="eager"
                 fetchPriority="high"
                 onLoad={() => gallery.markCurrentImageLoaded(currentItem.src)}
                 onError={() => gallery.markCurrentImageFailed(currentItem.src)}
                 className={`block h-auto w-full rounded-[8px] object-contain transition-opacity duration-300 sm:rounded-[24px] ${gallery.isCurrentImageLoaded ? "opacity-100" : "opacity-0"}`}
               />
-              <a href={xUrl} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("x_click", { destination: "x" })} className="rounded-full border border-[#89cfff]/50 bg-navy/45 px-5 py-3 text-[12px] tracking-[0.18em] text-mist backdrop-blur-sm transition hover:border-[#89cfff] hover:bg-[#89cfff]/10 hover:text-white">Xはこちら</a>
+              <a href={xUrl} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("x_click", { destination: "x" })} className="rounded-full border border-[#89cfff]/50 bg-navy/45 px-5 py-3 text-[12px] tracking-[0.18em] text-mist backdrop-blur-sm transition hover:border-[#89cfff] hover:bg-[#89cfff]/10 hover:text-white">{t("Xはこちら", "Follow on X")}</a>
             </div>
           </div>
         ) : (
@@ -82,7 +84,7 @@ export function ComicGallery({ items, lastImageSrc, xUrl, loadingImageSrc }: Com
             }}
             className="relative block aspect-[2/3] w-full overflow-hidden rounded-[8px] text-left sm:rounded-[24px]"
           >
-            {!gallery.isCurrentImageLoaded ? loadingPlaceholder("漫画を読み込み中") : null}
+            {!gallery.isCurrentImageLoaded ? loadingPlaceholder(t("漫画を読み込み中", "Loading the comic")) : null}
             {comicImage}
           </button>
         )}
@@ -95,9 +97,9 @@ export function ComicGallery({ items, lastImageSrc, xUrl, loadingImageSrc }: Com
       </div>
 
       <div className="space-y-2">
-        <div className="flex items-center justify-between text-[10px] tracking-[0.2em] text-white/45"><span>1話</span><span>最新刊</span></div>
+        <div className="flex items-center justify-between text-[10px] tracking-[0.2em] text-white/45"><span>{t("1話", "First episode")}</span><span>{t("最新刊", "Latest")}</span></div>
         <input
-          aria-label="漫画の話数を選択"
+          aria-label={t("漫画の話数を選択", "Choose an episode")}
           aria-valuetext={`${gallery.currentIndex + 1} / ${gallery.galleryItems.length}`}
           className="comic-progress w-full"
           max={gallery.galleryItems.length - 1}

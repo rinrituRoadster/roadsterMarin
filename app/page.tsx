@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import { HomePage } from "@/components/home-page";
 import { getComicEntries } from "@/lib/comics";
 import { getHeroImages } from "@/lib/hero-images";
 import { SITE_URL } from "@/lib/site";
+
+export const metadata: Metadata = { alternates: { canonical: `${SITE_URL}/`, languages: { ja: `${SITE_URL}/`, en: `${SITE_URL}/en/`, "x-default": `${SITE_URL}/` } } };
 
 const structuredData = {
   "@context": "https://schema.org",
