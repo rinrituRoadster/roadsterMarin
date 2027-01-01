@@ -135,7 +135,7 @@ export function HomePage({ comics, heroImages }: HomePageProps) {
                 画像の右側タップで次話、左側タップで前話に推移できます。
               </h2>
               <p className="mt-3 text-[0.78rem] leading-[2.35] text-white/65">
-                （原作小説はcomming soon...!）
+                （原作小説はcoming soon...!）
               </p>
             </div>
           </RevealSection>
