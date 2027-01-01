@@ -7,7 +7,7 @@ declare global {
 }
 
 export function trackEvent(eventName: string, params?: AnalyticsParams) {
-  if (typeof window === "undefined" || typeof window.gtag !== "function") return;
+  if (typeof window === "undefined" || window.location.hostname !== "rinrituroadster.github.io" || typeof window.gtag !== "function") return;
   window.gtag("event", eventName, params);
 }
 
