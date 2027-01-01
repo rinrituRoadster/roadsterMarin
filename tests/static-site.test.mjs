@@ -230,7 +230,8 @@ test("sitemapにトップページと全話のURLが含まれている", async (
   const comicFiles = (await readdir(publicComicsDir)).filter((fileName) =>
     /^\d+\.webp$/.test(fileName)
   );
-  assert.equal(locations.length, comicFiles.length + 1);
+  assert.equal(locations.length, comicFiles.length + 2);
+  assert.ok(locations.includes("https://rinrituroadster.github.io/roadsterMarin/en/"));
 });
 
 test("プロフィールとLINEスタンプの導線がトップページに含まれている", async () => {

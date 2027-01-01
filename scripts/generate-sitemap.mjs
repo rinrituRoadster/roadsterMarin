@@ -9,6 +9,7 @@ const episodeNumbers = manifest
 
 const urls = [
   `${siteUrl}/`,
+  `${siteUrl}/en/`,
   ...episodeNumbers.map((number) => `${siteUrl}/comic/${String(number).padStart(3, "0")}/`)
 ];
 

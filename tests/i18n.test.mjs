@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const root=new URL('../out/',import.meta.url);
+const ja=readFileSync(new URL('index.html',root),'utf8');
+const en=readFileSync(new URL('en/index.html',root),'utf8');
+test('日本語と英語で本文言語と切替URLを静的生成',()=>{assert.match(ja,/<main lang="ja"/);assert.match(en,/<main lang="en"/);for(const html of [ja,en]){assert.match(html,/href="\/roadsterMarin\/en\/"/);assert.match(html,/hrefLang="ja"/);assert.match(html,/hrefLang="en"/)}});
+test('英語ページは説明・操作を英語化し漫画の言語を明示',()=>{assert.match(en,/Read the comics/);assert.match(en,/The comic artwork is in Japanese/);assert.match(en,/Choose an episode/);assert.match(en,/First episode/);assert.match(en,/Follow on X/);assert.match(ja,/漫画を読む/)});
+test('英語固有canonicalと相互hreflang・OGを出力',()=>{assert.match(en,/<link rel="canonical" href="https:\/\/rinrituroadster.github.io\/roadsterMarin\/en\/"/);assert.match(en,/og:locale" content="en_US"/);assert.match(en,/hrefLang="ja"/);assert.match(ja,/hrefLang="en"/)});
+test('漫画画像とLINE正式購入先を維持',()=>{assert.match(en,/\/roadsterMarin\/comics\/1.webp/);assert.match(en,/https:\/\/store.line.me\/stickershop\/product\/37587561\/ja/)});
