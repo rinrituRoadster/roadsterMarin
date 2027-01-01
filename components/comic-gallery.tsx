@@ -30,7 +30,7 @@ export function ComicGallery({ items, lastImageSrc, xUrl, loadingImageSrc, local
     <img
       key={`${currentItem.src}-${gallery.currentIndex}`}
       src={gallery.currentImageSrc}
-      alt={locale === "en" ? currentItem.kind === "last" ? "Latest episode reached" : `Marin comic episode ${gallery.currentIndex + 1} (Japanese)` : currentItem.alt}
+      alt={locale === "en" ? currentItem.kind === "last" ? "Thanks for reading! Follow on X for new episodes, and like or repost to support the creator." : `Marin comic episode ${gallery.currentIndex + 1} (Japanese)` : currentItem.alt}
       loading="eager"
       fetchPriority="high"
       onLoad={() => gallery.markCurrentImageLoaded(currentItem.src)}
@@ -65,7 +65,7 @@ export function ComicGallery({ items, lastImageSrc, xUrl, loadingImageSrc, local
               <img
                 key={`${currentItem.src}-${gallery.currentIndex}`}
                 src={gallery.currentImageSrc}
-                alt={locale === "en" ? currentItem.kind === "last" ? "Latest episode reached" : `Marin comic episode ${gallery.currentIndex + 1} (Japanese)` : currentItem.alt}
+                alt={locale === "en" ? currentItem.kind === "last" ? "Thanks for reading! Follow on X for new episodes, and like or repost to support the creator." : `Marin comic episode ${gallery.currentIndex + 1} (Japanese)` : currentItem.alt}
                 loading="eager"
                 fetchPriority="high"
                 onLoad={() => gallery.markCurrentImageLoaded(currentItem.src)}

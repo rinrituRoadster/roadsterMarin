@@ -146,7 +146,7 @@ export function HomePage({ comics, heroImages, locale = "ja" }: HomePageProps) {
                 Comics
               </p>
               <h2 className="mt-3 text-[1rem] font-medium leading-[2.1] text-white">
-                {t("画像の右側タップで次話、左側タップで前話に推移できます。", "Tap the right side for the next episode, or the left side for the previous one.")}
+                {t("画像の右側タップで次話、左側タップで前話に推移できます。", "Tap or click the right side to read the next episode, or the left side to go back.")}
               </h2>
               <p className="mt-3 text-[0.78rem] leading-[2.35] text-white/65">
                 {t("（原作小説はcoming soon...!）", "The original novel is coming soon.")}
@@ -170,7 +170,7 @@ export function HomePage({ comics, heroImages, locale = "ja" }: HomePageProps) {
             <div className="rounded-[18px] border border-white/12 bg-white/[0.04] p-5 sm:p-8">
               <p className="text-[10px] uppercase tracking-[0.32em] text-dusk/70">Line stickers</p>
               <h2 className="mt-3 text-[1rem] font-medium leading-[2.1] text-white">
-                {t("海夢ちゃん、LINEスタンプになりました。", "Marin is on LINE!")}
+                {t("海夢ちゃん、LINEスタンプになりました。", "Marin’s LINE stickers are here!")}
               </h2>
               <p className="mt-4 text-[0.8rem] leading-[2.2] text-white/65">
                 {t("ちょっとシュールで、ちょっと便利。", "A little surreal. Surprisingly useful.")}
@@ -218,7 +218,7 @@ export function HomePage({ comics, heroImages, locale = "ja" }: HomePageProps) {
               locale={locale}
               name={t("海夢", "Marin")}
               romanized="MARIN / 155cm"
-              intro={t("中古のオープンカーに憑いてきた呪縛霊の女の子。好きな音楽はシティポップ。", "A ghost girl who came with a used convertible. She loves city pop.")}
+              intro={t("中古のオープンカーに憑いてきた呪縛霊の女の子。好きな音楽はシティポップ。", "A ghost girl bound to a secondhand convertible. She loves city pop.")}
               concern={t("最近の悩み：ご主人がお供え物をしてくれない。", "Current concern: the Owner never leaves her offerings.")}
               image={`/images/profile/${characterSet}-marin.webp`}
             />
@@ -226,7 +226,7 @@ export function HomePage({ comics, heroImages, locale = "ja" }: HomePageProps) {
               locale={locale}
               name={t("ご主人", "The Owner")}
               romanized="GOSHUJIN / 178cm"
-              intro={t("中古のオープンカーを購入した社会人。趣味なし、恋人なし。平凡な日常を送っていた。", "An office worker who bought a used convertible. Life used to be ordinary.")}
+              intro={t("中古のオープンカーを購入した社会人。趣味なし、恋人なし。平凡な日常を送っていた。", "A working adult who bought a used convertible. No hobbies, no partner—just an ordinary life. Until now.")}
               concern={t("最近の悩み：中古車に幽霊がついてきた。", "Current concern: his used car came with a ghost.")}
               image={`/images/profile/${characterSet}-owner.webp`}
             />
