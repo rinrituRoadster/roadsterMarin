@@ -125,7 +125,12 @@ export function HomePage({ comics, heroImages }: HomePageProps) {
           </div>
         </section>
 
-        <section className="mx-auto w-full max-w-6xl px-5 pb-20 sm:px-8 lg:px-14">
+        <nav aria-label="作品とスタンプへのショートカット" className="mx-auto flex w-full max-w-6xl flex-wrap gap-3 px-5 py-6 sm:px-8 lg:px-14">
+          <a href="#comics" className="rounded-full border border-white/35 px-5 py-3 text-sm text-white transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">漫画を読む</a>
+          <a href={LINE_STAMP_URL} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("line_click", { destination: "line_stamp", placement: "quick_nav" })} className="rounded-full border border-white/35 px-5 py-3 text-sm text-white transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">LINEスタンプを見る ↗</a>
+        </nav>
+
+        <section id="comics" className="mx-auto w-full max-w-6xl px-5 pb-20 sm:px-8 lg:px-14">
           <RevealSection className="mb-7">
             <div className="mb-6 max-w-[30rem] text-left">
               <p className="text-[10px] uppercase tracking-[0.32em] text-dusk/70">
